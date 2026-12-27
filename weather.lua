@@ -36,15 +36,15 @@ local tooltip = awful.tooltip {
 }
 
 local function show_warning(message)
-  naughty.notify {
-    preset = naughty.config.presets.critical,
-    title = "WTTR Warning !",
-    text = message,
-  }
+  -- naughty.notify {
+  --   preset = naughty.config.presets.critical,
+  --   title = "WTTR Warning !",
+  --   text = message,
+  -- }
 end
 
-local function update_widget(wdg, stdout, stderr, _, existcode)
-  wdg:update(stdout, stderr, existcode)
+local function update_widget(wdg, stdout, stderr, _, exitcode)
+  wdg:update(stdout, stderr, exitcode)
 end
 
 local function get_api_url(location, format, lang, units)
@@ -167,7 +167,11 @@ local function wttr_widget(user_args)
           end)
     end,
     update = function(self, stdout, stderr, exitcode)
-      if exitcode ~= 0 then
+      if exitcode ~= 0 or (true
+                           and stderr ~= nil
+                           and stderr ~= ""
+                           and stdout ~= "This query is already being processed"
+      ) then
         self:show_error(stdout .. "\n" .. stderr)
         return
       end
